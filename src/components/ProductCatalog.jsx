@@ -1,34 +1,69 @@
-import { useState } from 'react'
-import FilterTabs from './FilterTabs'
-import ProductCard from './ProductCard'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { productImages, defaultProductImage } from './../assets/index';
 
-const ALL_PRODUCTS = [
-  { id: 1, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 2, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 3, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 4, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 5, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 6, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 7, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-  { id: 8, name: 'WellWet Holistic', description: 'Для собак с чувствительным пищеварением', category: 'Для собак', image: '/bag1.png' },
-]
 
-export default function ProductCatalog({ onSelect }) {
-  const [activeTab, setActiveTab] = useState('Все корма')
-
-  const filtered = activeTab === 'Все корма'
-    ? ALL_PRODUCTS
-    : ALL_PRODUCTS.filter((p) => p.category === activeTab)
-
-  return (
-    <section className="px-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Каталог товаров</h1>
-      <FilterTabs active={activeTab} onChange={setActiveTab} />
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-        {filtered.map((product) => (
-          <ProductCard key={product.id} product={product} onSelect={onSelect} />
+/**
+* Компонент каталога товаров
+* Отображает сетку товаров с поддержкой загрузки и пустого состояния
+*/
+const ProductCatalog = ({ products, loading }) => {
+// ─────────────────────────────────────
+// Состояние: загрузка (скелетон-карточки)
+// ─────────────────────────────────────
+if (loading) {
+    return (
+    <div className="grid grid-cols-4 gap-7">
+        {[...Array(4)].map((_, index) => (
+            <div key={index} className='flex flex-col gap-6 animate-pulse'>
+                <div className='h-70 w-50 bg-gray-200 rounded-lg'></div>
+                <div className='h-8 bg-gray-200 rounded'></div>
+                <div className='h-6 bg-gray-200 rounded'></div>
+                <div className='h-14 bg-gray-200 rounded-xl'></div>
+                </div>
         ))}
-      </div>
-    </section>
-  )
+    </div>
+    );
 }
+
+
+// ─────────────────────────────────────
+// Состояние: нет товаров
+// ─────────────────────────────────────
+if (!products || products.length === 0) {
+    return (
+    <div className="col-span-4 text-center py-20">
+        <p className="text-xl text-gray-500">Товары не найдены</p>
+    </div>
+    );
+}
+// ─────────────────────────────────────
+// Состояние: успех — рендерим товары
+// ─────────────────────────────────────
+    return (
+    <div style={{display: 'grid', gridTemplateColumns: window.innerWidth >= 768 ? 'repeat(4, 1fr)' : 'repeat(2, 1fr)', gap:'28px'}}>
+        {products.map((product) => (
+            <div className='flex flex-col ' key={product.id}>
+            {/* Изображение товара: динамический источник из маппинга или заглушка */}
+            <img
+                className='max-h-[240px] max-w-[210px] mx-auto mb-1'
+                src={product.image_filename ? productImages[product.image_filename] : defaultProductImage}
+                alt={product.name}
+                />
+                {/* Название товара */}
+                <span className='text-2xl mb-1'>{product.name}</span>
+                {/* Краткое описание */}
+                <span className='text text-[#4b4b4b] mb-3'>{product.description}</span>
+                {/* Ссылка на страницу товара с hover-эффектом */}
+                <Link
+                to={`/product/${product.id}`}
+                className='text-center text-base bg-[#06B2D3] rounded-xl px-6 py-3 text-white cursor-pointer hover:bg-[#069cd3] transition-colors '
+            >
+        Смотреть
+        </Link>
+    </div>
+))}
+</div>
+);
+};
+export default ProductCatalog;

@@ -134,9 +134,9 @@ return (
     <section className="px-6 py-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <div className="flex items-center justify-center">
         <img
-            src={product?.image || '/bag1.png'}
+            src='/productcard.png'
             alt="WellWet Holistic"
-            className="max-h-[420px] object-contain drop-shadow-xl"
+            className="max-h-[600px] object-contain drop-shadow-xl"
         />
         </div>
 
